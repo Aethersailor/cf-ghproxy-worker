@@ -1,9 +1,10 @@
 name: Dependabot auto-merge
 
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: [CodeQL]
+    types: [completed]
+    branches: ['dependabot/**']
   push:
     branches: [main]
     paths: ['.github/workflows/dependabot-auto-merge.yml']
@@ -16,13 +17,15 @@ permissions:
   pull-requests: write
   actions: write
 
-concurrency:
-  group: dependabot-auto-merge
-  cancel-in-progress: false
-
 jobs:
   merge:
-    if: github.event_name != 'pull_request_target' || github.event.pull_request.user.login == 'dependabot[bot]'
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.actor.login == 'dependabot[bot]')
+    concurrency:
+      group: dependabot-auto-merge
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
