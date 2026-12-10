@@ -13,6 +13,6 @@
   },
   "devDependencies": {
     "undici": "^8.14.1",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.171.1"
   }
 }
